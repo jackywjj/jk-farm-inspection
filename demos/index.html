@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="用猪场模拟数据查看 Excel 整改报表的场区总览、整改明细和待核对清单，并体验三类农场的定位示例。">
+  <meta name="description" content="农场巡检全流程示例。群内下发模板、现场离线填写、多表汇总、飞书归档，以及按需预约飞书会议或腾讯会议。">
   <meta name="theme-color" content="#f6f4eb">
   <title>农场巡检整改报表 · 演示</title>
   <link rel="stylesheet" href="assets/demo.css">
@@ -16,6 +16,7 @@
     <div class="wrap topbar-inner">
       <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>农场巡检</a>
       <nav aria-label="页面导航">
+        <a href="#workflow">业务流程</a>
         <a href="#report">整改报表</a>
         <a href="#location">位置图示例</a>
         <a href="#downloads">样例文件</a>
@@ -28,9 +29,9 @@
       <div class="hero-copy">
         <p class="eyebrow"><span></span>猪场模拟数据</p>
         <h1 id="title">农场巡检<br>整改报表</h1>
-        <p class="hero-lead">一张巡检表，汇总本期缺陷、整改进度和复验结果。</p>
+        <p class="hero-lead">从群里下发模板，到多表汇总、飞书归档和按需开会。</p>
         <div class="actions">
-          <a class="button primary" href="#report">查看模拟报表 <span aria-hidden="true">↓</span></a>
+          <a class="button primary" href="#workflow">查看业务流程 <span aria-hidden="true">↓</span></a>
           <a class="button quiet" href="猪场巡检填写模板.xlsx" download>下载填写模板 <span aria-hidden="true">↗</span></a>
         </div>
       </div>
@@ -38,6 +39,58 @@
         <img src="assets/farm-exterior.webp" width="1040" height="620" fetchpriority="high" alt="草地旁的红色农舍，场景配图">
         <figcaption><span>场景配图</span><span>报表基准日 <time id="hero-date"></time></span></figcaption>
       </figure>
+    </section>
+
+    <section class="section" id="workflow" aria-labelledby="workflow-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">场长 · 巡检人员 · 汇总人员</p>
+          <h2 id="workflow-title">巡检全流程</h2>
+        </div>
+        <p class="section-help">以模拟猪场 P01 的一批巡检为例。</p>
+      </div>
+      <ol class="flow-cards">
+        <li class="flow-card">
+          <div class="flow-role">场长</div>
+          <h3>群里下发模板</h3>
+          <p>在企业微信群或钉钉群发 Excel 模板，说明本期检查范围、截止时间和回收人。</p>
+          <a href="猪场巡检填写模板.xlsx" download>下载空白模板 <span aria-hidden="true">↓</span></a>
+        </li>
+        <li class="flow-card">
+          <div class="flow-role">巡检人员</div>
+          <h3>现场离线填报</h3>
+          <p>每个问题填一行，现场可随查随存。写清现象、地点、发现时间，并在证据列关联照片。</p>
+          <dl><dt>填写示例</dt><dd>08 栏饮水器渗漏 · 08:30 · 模拟照片 001</dd></dl>
+        </li>
+        <li class="flow-card">
+          <div class="flow-role">汇总人员</div>
+          <h3>回收多张巡检表</h3>
+          <p>清点交回的表和照片，按场区、批次分组。同批资料统一汇总，保留各自的原始行。</p>
+          <div class="flow-links">
+            <a href="猪场巡检回收-A.csv" download>A 表 · 4 条 <span aria-hidden="true">↓</span></a>
+            <a href="猪场巡检回收-B.csv" download>B 表 · 5 条 <span aria-hidden="true">↓</span></a>
+          </div>
+        </li>
+        <li class="flow-card">
+          <div class="flow-role">Skill · 汇总人员</div>
+          <h3>分析并生成报表</h3>
+          <p>输出场区总览、整改明细和待核对清单。复查逾期、复验状态及来源，再交给场长。</p>
+          <a href="#report">查看 9 条合并记录 <span aria-hidden="true">↓</span></a>
+        </li>
+        <li class="flow-card">
+          <div class="flow-role">归档人员</div>
+          <h3>用飞书 CLI 归档</h3>
+          <p>在用户配置的飞书目录里，按批次收存原表、获准照片或索引、报表及附图，并核对上传回执。</p>
+          <dl><dt>接入条件</dt><dd>用户身份、目录上传权限、本次归档授权</dd></dl>
+        </li>
+        <li class="flow-card flow-decision">
+          <div class="flow-role">场长</div>
+          <h3>决定是否开紧急会议</h3>
+          <p>常规问题继续派修和复验。需要紧急说明时，整理问题编号、影响和待定事项，确认时间与参会人后建会，回填入会链接。</p>
+          <dl><dt>可选平台</dt><dd>飞书会议 / 腾讯会议</dd></dl>
+        </li>
+      </ol>
+      <p class="note">网页展示模拟流程。飞书归档和会议创建在用户授权并完成配置后执行。</p>
     </section>
 
     <section class="report section" id="report" aria-labelledby="report-title">
@@ -126,8 +179,8 @@
       <div class="section-head"><h2 id="download-title">样例文件</h2></div>
       <div class="download-grid">
         <a href="猪场巡检填写模板.xlsx" download><small>Excel</small><strong>空白巡检模板</strong><span>含必填标识与填写说明 <b aria-hidden="true">↓</b></span></a>
-        <a href="猪场模拟巡检表.csv" download><small>CSV</small><strong>模拟巡检记录</strong><span>本期报表的 9 条输入记录 <b aria-hidden="true">↓</b></span></a>
-        <a href="猪场模拟整改报表.xlsx" download><small>Excel</small><strong>模拟整改报表</strong><span>场区总览、整改明细、待核对清单 <b aria-hidden="true">↓</b></span></a>
+        <a href="猪场模拟巡检表.csv" download><small>CSV</small><strong>单表运行样例</strong><span>9 条模拟记录，可单独用作输入 <b aria-hidden="true">↓</b></span></a>
+        <a href="猪场模拟整改报表.xlsx" download><small>Excel</small><strong>多表汇总整改报表</strong><span>场区总览、整改明细、待核对清单 <b aria-hidden="true">↓</b></span></a>
       </div>
     </section>
   </main>

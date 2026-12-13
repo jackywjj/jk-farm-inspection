@@ -74,7 +74,8 @@ function renderDetail() {
     tr.classList.toggle("highlight", highlightedSource === row["原始记录"]);
     const issue = textEl("td");
     issue.append(textEl("strong", display(row["问题编号"]), "id"), textEl("div", row["问题描述"]),
-      textEl("small", [row["类别"], row["原始记录"]].filter(Boolean).join(" / ")));
+      textEl("small", [row["巡检日期"], row["证据"]].filter(Boolean).join(" / ")),
+      textEl("small", row["原始记录"]));
     const area = textEl("td", row["栋舍或区域"]);
     area.append(textEl("small", row["位置"]));
     const due = textEl("td");

@@ -1,6 +1,6 @@
 """Refresh the offline demo data from the generated workbook and map fixture."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
 import re
@@ -48,6 +48,9 @@ def table(rows, first_label):
 def excel_date(value):
     if isinstance(value, int):
         return (date(1899, 12, 30) + timedelta(days=value)).isoformat()
+    if isinstance(value, float):
+        observed = datetime(1899, 12, 30) + timedelta(seconds=round(value * 86400))
+        return observed.isoformat(sep=" ", timespec="seconds")
     return value
 
 

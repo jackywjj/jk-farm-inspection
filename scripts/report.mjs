@@ -1,5 +1,5 @@
 import { constants } from "node:fs";
-import { copyFile, mkdtemp, readFile, rmdir, unlink } from "node:fs/promises";
+import { copyFile, mkdtemp, readFile, realpath, rmdir, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, extname, join } from "node:path";
 import { parseArgs } from "node:util";
@@ -12,6 +12,7 @@ const fields = [
 const aliases = new Map([
   ["场区编号", "场区"], ["栋舍", "栋舍或区域"], ["区域", "栋舍或区域"],
   ["位置路径", "位置"], ["问题", "问题描述"], ["问题描述（必填）", "问题描述"], ["照片索引", "证据"],
+  ["巡检时间", "巡检日期"],
   ["整改责任人", "责任人"], ["状态", "整改状态"],
 ]);
 const statuses = new Set(["待整改", "整改中", "待复验", "复验通过", "复验未通过"]);
@@ -23,17 +24,20 @@ const blank = (value) => value == null || String(value).trim() === "";
 const clean = (value) => blank(value) ? "" : String(value).trim();
 const literal = (value) => typeof value === "string" && value.startsWith("=") ? "'" + value : value;
 
-function excelDate(value) {
-  if (typeof value === "number" && value >= 61 && value < 2958466) return Math.floor(value);
-  const date = clean(value);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
-  const time = Date.parse(date + "T00:00:00Z");
+function excelDate(value, keepTime = false) {
+  if (typeof value === "number" && value >= 61 && value < 2958466) {
+    return keepTime ? value : Math.floor(value);
+  }
+  const parts = clean(value).match(/^(\d{4}-\d{2}-\d{2})(?:[ T]([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?)?$/);
+  if (!parts || (parts[2] && !keepTime)) return null;
+  const [, date, hour = "00", minute = "00", second = "00"] = parts;
+  const time = Date.parse(`${date}T${hour}:${minute}:${second}Z`);
   if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date) return null;
   const serial = (time - excelEpoch) / day;
   return serial >= 61 ? serial : null;
 }
 
-async function readIssues(path, sheetName, label) {
+async function readIssues(path, sheetName, label, sourceNumber) {
   const extension = extname(path).toLowerCase();
   let input;
   if (extension === ".csv") {
@@ -43,23 +47,24 @@ async function readIssues(path, sheetName, label) {
   } else {
     throw new Error("输入须为 .xlsx 或 UTF-8 .csv。");
   }
-  const sheet = sheetName ? input.worksheets.getItem(sheetName) : input.worksheets.getItemAt(0);
+  const sheet = sheetName && extension === ".xlsx" ? input.worksheets.getItem(sheetName) : input.worksheets.getItemAt(0);
+  const sourceLabel = sourceNumber ? `${label} ${sourceNumber}（${basename(path)} / ${sheet.name}）` : label;
   const used = sheet.getUsedRange(true);
   const [header = [], ...rows] = used?.values ?? [];
   const columns = new Map();
   header.forEach((value, index) => {
     const name = aliases.get(clean(value)) ?? clean(value);
     if (!fields.includes(name)) return;
-    if (columns.has(name)) throw new Error(`表头「${name}」重复，请核对列映射。`);
+    if (columns.has(name)) throw new Error(`${sourceLabel}的表头「${name}」重复，请核对列映射。`);
     columns.set(name, index);
   });
-  if (!columns.has("问题描述")) throw new Error("首行缺少「问题描述」列，请选择正确工作表或整理表头。");
+  if (!columns.has("问题描述")) throw new Error(`${sourceLabel}首行缺少「问题描述」列，请选择正确工作表或整理表头。`);
   const origin = used?.rowIndex ?? 0;
   return rows.flatMap((row, index) => {
     const data = Object.fromEntries(fields.map((field) => [field, row[columns.get(field)] ?? null]));
     if (Object.values(data).every(blank)) return [];
     if (label === "环境摘要" && blank(data.类别)) data.类别 = "环境异常";
-    return [{ data, label, source: `${label} 第 ${origin + index + 2} 行` }];
+    return [{ data, label, source: `${sourceLabel} 第 ${origin + index + 2} 行` }];
   });
 }
 
@@ -74,7 +79,8 @@ function prepare(issues, asOf) {
     const id = clean(data.问题编号);
     const area = clean(data.栋舍或区域);
     const sourceStatus = clean(data.整改状态);
-    const dates = Object.fromEntries(dateFields.map((field) => [field, excelDate(data[field])]));
+    const dates = Object.fromEntries(dateFields.map((field) => [field, excelDate(data[field], field === "巡检日期")]));
+    const inspectedDay = dates.巡检日期 === null ? null : Math.floor(dates.巡检日期);
     for (const field of dateFields) {
       if (!blank(data[field]) && dates[field] === null) notes.push(`${field}无法识别`);
     }
@@ -82,18 +88,19 @@ function prepare(issues, asOf) {
     else if (idCounts.get(id) > 1) notes.push("问题编号重复");
     if (!area || area === "待确认") notes.push("栋舍或区域待确认");
     if (!clean(data.问题描述)) notes.push("缺问题描述");
+    if (blank(data.证据)) notes.push("缺照片或证据索引");
     if (blank(data.巡检日期)) notes.push("缺巡检日期");
-    if (dates.巡检日期 > asOf) notes.push("巡检日期晚于报表基准日");
+    if (inspectedDay > asOf) notes.push("巡检日期晚于报表基准日");
     if (!statuses.has(sourceStatus)) notes.push(sourceStatus ? "整改状态待确认" : "缺整改状态");
     if (sourceStatus !== "复验通过" && blank(data.责任人)) notes.push("缺责任人");
     if (needsRepair.has(sourceStatus) && blank(data.整改期限)) notes.push("缺整改期限");
     const validReview = dates.复验日期 !== null && dates.复验日期 <= asOf
-      && (dates.巡检日期 === null || dates.复验日期 >= dates.巡检日期);
+      && (inspectedDay === null || dates.复验日期 >= inspectedDay);
     if (sourceStatus === "复验通过" && !validReview) notes.push("复验通过须核实复验日期");
     const status = statuses.has(sourceStatus) && (sourceStatus !== "复验通过" || validReview)
       ? sourceStatus : "待核对";
     const location = area && area !== "待确认" ? "已填写" : "待确认";
-    const invalidDeadline = dates.整改期限 !== null && dates.巡检日期 !== null && dates.整改期限 < dates.巡检日期;
+    const invalidDeadline = dates.整改期限 !== null && inspectedDay !== null && dates.整改期限 < inspectedDay;
     if (invalidDeadline) notes.push("整改期限早于巡检日期");
     const overdue = needsRepair.has(status) && dates.整改期限 !== null && !invalidDeadline
       && dates.整改期限 < asOf;
@@ -210,6 +217,15 @@ function renderReport(sites, items, asOf) {
     range.setNumberFormat("yyyy-mm-dd");
     range.format.horizontalAlignment = "center";
   }
+  items.forEach((item, index) => {
+    if (item.date !== null && !Number.isInteger(item.date)) {
+      detail.getRange(`F${index + 7}`).setNumberFormat("yyyy-mm-dd hh:mm:ss");
+    }
+  });
+  if (items.some(item => item.date !== null && !Number.isInteger(item.date))) {
+    detail.getRange("F1").format.columnWidthPx = 157;
+  }
+  detail.getRange(`B7:B${detailEnd}`).format.wrapText = true;
   detail.getRange(`E7:E${detailEnd}`).format.wrapText = true;
   detail.getRange(`I7:I${detailEnd}`).format.wrapText = true;
   detail.getRange(`P7:P${detailEnd}`).format.wrapText = true;
@@ -223,6 +239,7 @@ function renderReport(sites, items, asOf) {
     item.source, item.id || null, item.area, item.notes.join("、"),
   ]));
   if (!flagged.length) review.getRange("B7").values = [["本批记录无待核对事项。"]];
+  review.getRange(`B7:B${reviewEnd}`).format.wrapText = true;
   review.getRange(`E7:E${reviewEnd}`).format.wrapText = true;
   review.getRange(`B7:E${reviewEnd}`).format.autofitRows();
   review.freezePanes.freezeRows(6);
@@ -233,16 +250,26 @@ function renderReport(sites, items, asOf) {
 async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { "as-of": { type: "string" }, sheet: { type: "string" }, env: { type: "string" } },
+    options: {
+      "as-of": { type: "string" }, sheet: { type: "string" }, env: { type: "string" },
+      append: { type: "string", multiple: true, default: [] },
+    },
   });
   const [input, output] = positionals;
   if (positionals.length !== 2 || extname(output).toLowerCase() !== ".xlsx") {
-    throw new Error("用法：node report.mjs 巡检表.xlsx 整改报表.xlsx [--as-of YYYY-MM-DD] [--sheet 巡检记录] [--env 环境异常摘要.csv]");
+    throw new Error("用法：node report.mjs 巡检表.xlsx 整改报表.xlsx [--append 另一张表.xlsx] [--as-of YYYY-MM-DD] [--sheet 巡检记录] [--env 环境异常摘要.csv]");
   }
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Shanghai" }).format(new Date());
   const asOf = excelDate(values["as-of"] ?? today);
   if (asOf === null) throw new Error("报表基准日须为有效的 YYYY-MM-DD 日期。");
-  const issues = await readIssues(input, values.sheet, "巡检表");
+  const files = [input, ...values.append];
+  const resolved = await Promise.all(files.map(file => realpath(file)));
+  if (new Set(resolved).size !== files.length) throw new Error("重复提交同一个巡检文件，请核对回收清单。");
+  const issues = [];
+  for (const [index, file] of files.entries()) {
+    const rows = await readIssues(file, values.sheet, "巡检表", files.length > 1 ? index + 1 : undefined);
+    for (const row of rows) issues.push(row);
+  }
   if (values.env) issues.push(...await readIssues(values.env, undefined, "环境摘要"));
   const sites = [...new Set(issues.map(({ data }) => clean(data.场区)).filter(Boolean))];
   if (sites.length > 1) throw new Error("输入包含多个场区，请先按场区拆分。");
