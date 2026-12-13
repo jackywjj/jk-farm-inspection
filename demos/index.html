@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用猪场模拟数据查看 Excel 整改报表的场区总览、整改明细和待核对清单，并体验三类农场的定位示例。">
+  <meta name="theme-color" content="#f6f4eb">
+  <title>农场巡检整改报表 · 演示</title>
+  <link rel="stylesheet" href="assets/demo.css">
+  <script defer src="assets/demo-data.js"></script>
+  <script defer src="assets/demo.js"></script>
+</head>
+<body>
+  <a class="skip" href="#report">跳到整改报表</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>农场巡检</a>
+      <nav aria-label="页面导航">
+        <a href="#report">整改报表</a>
+        <a href="#location">位置图示例</a>
+        <a href="#downloads">样例文件</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span>猪场模拟数据</p>
+        <h1 id="title">农场巡检<br>整改报表</h1>
+        <p class="hero-lead">一张巡检表，汇总本期缺陷、整改进度和复验结果。</p>
+        <div class="actions">
+          <a class="button primary" href="#report">查看模拟报表 <span aria-hidden="true">↓</span></a>
+          <a class="button quiet" href="猪场巡检填写模板.xlsx" download>下载填写模板 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="hero-image">
+        <img src="assets/farm-exterior.webp" width="1040" height="620" fetchpriority="high" alt="草地旁的红色农舍，场景配图">
+        <figcaption><span>场景配图</span><span>报表基准日 <time id="hero-date"></time></span></figcaption>
+      </figure>
+    </section>
+
+    <section class="report section" id="report" aria-labelledby="report-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow" id="site-name"></p>
+          <h2 id="report-title">本期整改</h2>
+        </div>
+        <div class="report-period"><span>记录日期范围</span><strong id="report-period"></strong></div>
+      </div>
+      <div class="metrics" id="metrics" aria-label="报表指标"></div>
+      <div class="report-frame">
+        <div class="tablist" role="tablist" aria-label="报表工作表">
+          <button type="button" id="tab-overview" role="tab" aria-selected="true" aria-controls="overview">场区总览</button>
+          <button type="button" id="tab-detail" role="tab" aria-selected="false" aria-controls="detail" tabindex="-1">整改明细</button>
+          <button type="button" id="tab-review" role="tab" aria-selected="false" aria-controls="review" tabindex="-1">待核对清单</button>
+        </div>
+        <div class="panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+          <div class="overview-layout">
+            <div>
+              <h3>按栋舍或区域</h3>
+              <div class="area-grid" id="area-grid" role="table" aria-label="按栋舍或区域统计"></div>
+            </div>
+            <aside class="follow-up" aria-labelledby="overdue-title">
+              <h3 id="overdue-title">逾期未整改</h3>
+              <div id="overdue-list"></div>
+            </aside>
+          </div>
+          <p class="note">按提交行统计。逾期与待核对标记可与整改状态重叠。</p>
+        </div>
+        <div class="panel" id="detail" role="tabpanel" aria-labelledby="tab-detail" hidden>
+          <div class="filters">
+            <label>搜索问题 <input id="query" type="search" placeholder="编号、现象或责任人"></label>
+            <label>栋舍或区域 <select id="area-filter"><option value="">全部区域</option></select></label>
+            <label>整改状态 <select id="status-filter"><option value="">全部状态</option></select></label>
+            <button type="button" class="button quiet" id="reset-filter">清除筛选</button>
+          </div>
+          <p class="note" id="detail-count" role="status"></p>
+          <div class="table-scroll" tabindex="0" aria-label="整改明细表，可横向滚动">
+            <table>
+              <thead><tr><th scope="col">问题编号与现象</th><th scope="col">位置</th><th scope="col">责任人</th><th scope="col">整改期限</th><th scope="col">汇总状态</th></tr></thead>
+              <tbody id="detail-rows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel" id="review" role="tabpanel" aria-labelledby="tab-review" hidden>
+          <div class="table-scroll" tabindex="0" aria-label="待核对清单，可横向滚动">
+            <table>
+              <thead><tr><th scope="col">问题编号</th><th scope="col">栋舍或区域</th><th scope="col">待核对事项</th><th scope="col">原始记录</th></tr></thead>
+              <tbody id="review-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <noscript><p>开启浏览器 JavaScript 即可查看互动报表，也可在「样例文件」直接下载 Excel。</p></noscript>
+    </section>
+
+    <section class="section" id="location" aria-labelledby="location-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">可选附件</p>
+          <h2 id="location-title">整改位置图</h2>
+        </div>
+        <p class="section-help">合成场区示意。点击标记或问题，查看定位依据。</p>
+      </div>
+      <div class="map-shell">
+        <div class="map-left">
+          <div class="switcher" role="group" aria-label="选择模拟场区">
+            <button type="button" data-farm="P" aria-pressed="true">猪场</button>
+            <button type="button" data-farm="C" aria-pressed="false">牛场</button>
+            <button type="button" data-farm="S" aria-pressed="false">羊场</button>
+          </div>
+          <div class="map-title"><strong id="map-title"></strong><span id="map-id"></span></div>
+          <div class="map-plot" id="map-plot" aria-label="模拟位置图"></div>
+          <p class="map-legend"><span><i class="legend-point"></i>点位级</span><span><i class="legend-area"></i>区域级</span><span>未定位问题保留在列表</span></p>
+        </div>
+        <div class="map-right">
+          <h3>定位核对</h3>
+          <div class="case-list" id="case-list"></div>
+          <div class="case-detail" id="case-detail" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section downloads" id="downloads" aria-labelledby="download-title">
+      <div class="section-head"><h2 id="download-title">样例文件</h2></div>
+      <div class="download-grid">
+        <a href="猪场巡检填写模板.xlsx" download><small>Excel</small><strong>空白巡检模板</strong><span>含必填标识与填写说明 <b aria-hidden="true">↓</b></span></a>
+        <a href="猪场模拟巡检表.csv" download><small>CSV</small><strong>模拟巡检记录</strong><span>本期报表的 9 条输入记录 <b aria-hidden="true">↓</b></span></a>
+        <a href="猪场模拟整改报表.xlsx" download><small>Excel</small><strong>模拟整改报表</strong><span>场区总览、整改明细、待核对清单 <b aria-hidden="true">↓</b></span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap footer">
+    <span>jk-farm-inspection</span>
+    <span>配图 Smallbones（Public domain，已裁切压缩） <a href="https://commons.wikimedia.org/wiki/File:Meadow_farm_barn_side.jpg">图片来源</a></span>
+  </footer>
+</body>
+</html>
