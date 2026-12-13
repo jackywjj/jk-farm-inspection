@@ -15,7 +15,7 @@
 
 ## 猪场模拟样例
 
-[离线演示页](demos/index.html) · [在线演示](https://prototype.bookteller.cn/jk-farm-inspection/)
+[离线演示页](demos/index.html) · [在线演示](https://prototype.bookteller.cn/jk-farm-inspection/) · [飞书联调卡片](demos/index.html#feishu-check)
 
 [猪场巡检填写模板（Excel）](demos/猪场巡检填写模板.xlsx) · [巡检员 A 回收表](demos/猪场巡检回收-A.csv) · [巡检员 B 回收表](demos/猪场巡检回收-B.csv) · [汇总整改报表（Excel）](demos/猪场模拟整改报表.xlsx)
 

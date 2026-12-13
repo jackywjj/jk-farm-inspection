@@ -71,6 +71,19 @@ h1 { font-size: clamp(50px, 6.4vw, 96px); line-height: 1.02; margin-block: 14px 
 .flow-card dd { color: var(--muted); }
 .flow-links { display: flex; flex-wrap: wrap; gap: 8px 14px; }
 .flow-decision { background: var(--sage); border-color: #b8c8b6; }
+.receipt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.receipt-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--white); scroll-margin-top: 20px; }
+.receipt-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; margin-bottom: 8px; }
+.receipt-title h3 { font-size: 18px; margin: 0; }
+.receipt-card p { color: var(--muted); font-size: 14px; }
+.receipt-permissions { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; padding-block: 10px; margin-top: 10px; border-top: 1px solid var(--line); }
+.receipt-permissions dt { font-size: 13px; font-weight: 700; color: var(--forest); }
+.receipt-permissions code { font-size: 12px; overflow-wrap: anywhere; }
+.receipt-card details { border-top: 1px solid var(--line); }
+.receipt-card summary { cursor: pointer; padding-block: 7px; font-weight: 700; font-size: 13px; color: var(--forest); }
+.receipt-card summary:focus-visible { outline: 3px solid var(--rust); outline-offset: 3px; }
+.receipt-card pre { padding: 10px; margin: 0 0 9px; border-radius: 5px; background: var(--sage); overflow: auto; font: 12px/1.65 var(--number); }
+.receipt-card .receipt-note { margin-top: 8px; font-size: 12px; }
 .metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 11px; overflow: hidden; margin-bottom: 20px; background: var(--white); }
 .metric { text-align: left; border: 0; border-right: 1px solid var(--line); background: transparent; padding: 14px 16px; min-width: 0; }
 .metric:last-child { border-right: 0; }
@@ -177,7 +190,7 @@ tr.highlight { background: var(--clay); }
   .section { padding-block: 26px 30px; }
   .section-head { align-items: start; flex-direction: column; gap: 5px; }
   .report-period { display: flex; align-items: baseline; justify-items: start; gap: 7px; flex-wrap: wrap; }
-  .flow-cards { grid-template-columns: 1fr; gap: 8px; }
+  .flow-cards, .receipt-grid { grid-template-columns: 1fr; gap: 8px; }
   .metrics { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .metric { border-bottom: 1px solid var(--line); padding: 7px 8px; }
   .metric:nth-child(3) { border-right: 0; }

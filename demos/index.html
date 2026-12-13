@@ -81,16 +81,100 @@
           <div class="flow-role">归档人员</div>
           <h3>用飞书 CLI 归档</h3>
           <p>在用户配置的飞书目录里，按批次收存原表、获准照片或索引、报表及附图，并核对上传回执。</p>
-          <dl><dt>接入条件</dt><dd>用户身份、目录上传权限、本次归档授权</dd></dl>
+          <a href="#archive-check">查看归档命令与回执</a>
         </li>
         <li class="flow-card flow-decision">
           <div class="flow-role">场长</div>
           <h3>决定是否开紧急会议</h3>
           <p>常规问题继续派修和复验。需要紧急说明时，整理问题编号、影响和待定事项，确认时间与参会人后建会，回填入会链接。</p>
           <dl><dt>可选平台</dt><dd>飞书会议 / 腾讯会议</dd></dl>
+          <a href="#meeting-check">查看飞书建会回执</a>
         </li>
       </ol>
       <p class="note">网页展示模拟流程。飞书归档和会议创建在用户授权并完成配置后执行。</p>
+    </section>
+
+    <section class="section" id="feishu-check" aria-labelledby="feishu-check-title">
+      <div class="section-head">
+        <h2 id="feishu-check-title">飞书 CLI 联调</h2>
+        <p class="section-help">实际流程复盘，链接和回执标识均为演示值。</p>
+      </div>
+      <div class="receipt-grid">
+        <article class="receipt-card" id="archive-check">
+          <div class="receipt-title"><h3>云空间归档</h3><span class="pill">3 份原件回验通过</span></div>
+          <p>以用户身份将 A、B 两张回收表和 Excel 报表上传到获准目录。逐份保存文件标识，用同一标识下载并比较 SHA-256。</p>
+          <dl class="receipt-permissions">
+            <dt>上传</dt><dd><code>drive:file:upload</code></dd>
+            <dt>取文件链接</dt><dd><code>drive:drive.metadata:readonly</code></dd>
+            <dt>下载回验</dt><dd><code>drive:file:download</code></dd>
+            <dt>新建目录时</dt><dd><code>space:folder:create</code></dd>
+          </dl>
+          <details>
+            <summary>查看实测命令</summary>
+            <pre><code>lark-cli drive +create-folder --as user \
+  --name "$FARM_ARCHIVE_NAME" --format json
+lark-cli drive +upload --as user \
+  --folder-token "$FARM_ARCHIVE_FOLDER" \
+  --file "./$FARM_FILE_NAME" --format json
+lark-cli drive +download --as user \
+  --file-token "$FARM_FILE_TOKEN" \
+  --output "./回验/$FARM_FILE_NAME" --format json
+shasum -a 256 "./$FARM_FILE_NAME" "./回验/$FARM_FILE_NAME"</code></pre>
+          </details>
+          <details>
+            <summary>查看模拟回执</summary>
+            <pre><code>{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "file_token": "demo-file-a",
+    "url": "https://demo.example.invalid/file/demo-file-a",
+    "version": "100000000001"
+  }
+}</code></pre>
+          </details>
+          <p class="receipt-note">本次列目录提示缺少 <code>space:document:retrieve</code>，以文件回执和下载校验完成回验。</p>
+        </article>
+        <article class="receipt-card" id="meeting-check">
+          <div class="receipt-title"><h3>飞书建会与链接回读</h3><span class="pill">会议链接一致</span></div>
+          <p>确认时间及人员后检查忙闲，在主日历建立私密视频会议并附议程。用日程 ID 回读时间、议程和入会链接。</p>
+          <dl class="receipt-permissions">
+            <dt>查忙闲</dt><dd><code>calendar:calendar.free_busy:read</code></dd>
+            <dt>建会</dt><dd><code>calendar:calendar.event:create</code></dd>
+            <dt>回读</dt><dd><code>calendar:calendar.event:read</code></dd>
+          </dl>
+          <details>
+            <summary>查看实测命令</summary>
+            <pre><code>lark-cli calendar +freebusy --as user \
+  --start "$FARM_MEETING_START" --end "$FARM_MEETING_END" --format json
+lark-cli calendar events create --as user \
+  --params "$FARM_EVENT_PARAMS" --data "$FARM_EVENT_BODY" --format json
+lark-cli calendar events get --as user \
+  --params "$FARM_EVENT_GET_PARAMS" --format json
+lark-cli calendar +list-attendees --as user \
+  --calendar-id primary --event-id "$FARM_EVENT_ID" --format json</code></pre>
+          </details>
+          <details>
+            <summary>查看模拟回执</summary>
+            <pre><code>{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "event": {
+      "event_id": "demo-event-01",
+      "visibility": "private",
+      "vchat": {
+        "vc_type": "vc",
+        "meeting_url": "https://demo.example.invalid/j/demo-meeting"
+      }
+    }
+  }
+}</code></pre>
+          </details>
+          <p class="receipt-note">创建与回读的日程 ID 和入会链接应一致。本次为仅组织者联调。</p>
+        </article>
+      </div>
+      <p class="note">应用开通权限并由用户授权后，用 <code>lark-cli auth check</code> 核对当前用户已取得表中适用的权限。</p>
     </section>
 
     <section class="report section" id="report" aria-labelledby="report-title">
