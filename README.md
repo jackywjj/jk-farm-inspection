@@ -15,7 +15,7 @@
 
 ## 猪场模拟样例
 
-[离线演示页](demos/index.html) · [在线演示](https://prototype.bookteller.cn/jk-farm-inspection/) · [飞书联调卡片](demos/index.html#feishu-check)
+[离线演示页](demos/index.html) · [飞书联调卡片](demos/index.html#feishu-check)
 
 [猪场巡检填写模板（Excel）](demos/猪场巡检填写模板.xlsx) · [巡检员 A 回收表](demos/猪场巡检回收-A.csv) · [巡检员 B 回收表](demos/猪场巡检回收-B.csv) · [汇总整改报表（Excel）](demos/猪场模拟整改报表.xlsx)
 
@@ -42,7 +42,8 @@ cp scripts/report.mjs "$farm_run/report.mjs"
 1. 用模拟巡检表重跑报表，先写入新的临时文件。核对三个工作表和统计后，用生成结果更新 `demos/猪场模拟整改报表.xlsx`。表头变化时同步更新填写模板。
 2. 在项目根目录运行 `python3 scripts/build-demo.py`。脚本从 Excel 和位置走查样例重建 HTML 所用的数据。更换图片时核对公开许可，裁切并压缩为 WebP，更新署名与来源。
 3. 本地打开 `demos/index.html`，检查报表、筛选、位置图和样例下载。将项目变更及更新后的演示一起提交 Git。
-4. 提交成功后运行本机 `bash sbin/deploy-demos.sh`，用 SSH Key 同步 `demos/` 的全部内容。检查[在线演示](https://prototype.bookteller.cn/jk-farm-inspection/)和资源响应。本机 `sbin/` 整个目录由 `.gitignore` 管理。
+4. 提交成功后运行 `bash sbin/deploy-demos.sh --dry-run`，检查新站点的 SSH 连接及 rsync 文件清单。预检通过后，按本次发布授权运行 `bash sbin/deploy-demos.sh`，用本机 SSH Key 同步 `demos/` 的全部内容。`sbin/` 整个目录由 `.gitignore` 管理。
+5. 同步完成后核对远端文件，再检查页面、静态资源和样例下载响应。 [新站点页面](https://aifarmnote.com/jk-farm-inspection/)
 
 ## 独立维护
 

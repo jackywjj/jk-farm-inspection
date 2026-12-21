@@ -11,4 +11,4 @@
 
 - 项目有变更时重跑合成巡检报表，更新 `demos/` 中的 Excel 样例，再运行 `python3 scripts/build-demo.py`。切换图片时压缩为 WebP 并保留公开来源和署名。
 - 检查本地 HTML、统计、交互和下载后，把项目及演示变更一并提交 Git。
-- 本地提交成功后，从根目录运行被 Git 忽略的 `sbin/deploy-demos.sh`，将 `demos/` 同步到约定的演示站点并核验线上。新的发布仍遵守当次授权。
+- 本地提交成功后，从根目录运行 `bash sbin/deploy-demos.sh --dry-run`，检查 SSH 连接和 rsync 文件清单。预检通过并取得当次发布授权后，运行 `bash sbin/deploy-demos.sh`，同步 `demos/` 到新站点并核验远端文件和页面。脚本由 Git 忽略。
